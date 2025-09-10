@@ -10,6 +10,7 @@ import com.ldtteam.structurize.placement.StructurePlacer;
 import com.ldtteam.structurize.placement.structure.IStructureHandler;
 import com.ldtteam.structurize.storage.ISurvivalBlueprintHandler;
 import me.moirstral.blueprint.MosBlueprint;
+import me.moirstral.blueprint.init.ModDataComponents;
 import me.moirstral.blueprint.placement.structure.MosStructureHandler;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -22,6 +23,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+
+import java.util.Objects;
 
 import static me.moirstral.blueprint.MosBlueprint.BLUEPRINT_FOLDER;
 import static me.moirstral.blueprint.MosBlueprint.MODID;
@@ -48,12 +51,17 @@ public class MosHandler implements ISurvivalBlueprintHandler {
 
     @Override
     public void handle(Blueprint blueprint, String structurePackId, String blueprintPath, boolean clientPack, Level level, Player player, BlockPos blockPos, RotationMirror rotationMirror) {
+        boolean isCreative = false;
         if (player instanceof ServerPlayer serverPlayer) {
             // 消耗蓝图
             ItemStack userBlueprintItem = getBlueprintItem(player, structurePackId, blueprintPath.substring(0, blueprintPath.lastIndexOf(".")).replaceAll("\\\\", "/"));
             if (userBlueprintItem == null || userBlueprintItem.isEmpty()) {
                 player.sendSystemMessage(Component.translatable("mos_blueprint.handler.mos.error.no_blueprint"));
                 return;
+            }
+            try {
+                isCreative = Objects.requireNonNull(userBlueprintItem.get(ModDataComponents.BLUEPRINT)).getBoolean("creative");
+            } catch (Exception ignored) {
             }
             userBlueprintItem.consume(1, serverPlayer);
         }
@@ -71,7 +79,7 @@ public class MosHandler implements ISurvivalBlueprintHandler {
 
             structure = specialAnchor.getStructureHandler(level, blockPos, blueprint, rotationMirror, fancyPlacement);
         } else {
-            structure = new MosStructureHandler(player, level, blockPos, blueprint, rotationMirror);
+            structure = new MosStructureHandler(player, level, blockPos, blueprint, rotationMirror, isCreative);
         }
 
         StructurePlacer instantPlacer = new StructurePlacer(structure);

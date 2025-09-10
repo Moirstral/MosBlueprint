@@ -21,10 +21,12 @@ import java.util.function.Function;
 
 public class MosStructureHandler extends AbstractStructureHandler {
     private final Player player;
+    private final boolean isCreative;
 
-    public MosStructureHandler(Player player, Level world, BlockPos pos, Blueprint blueprint, RotationMirror rotMir) {
+    public MosStructureHandler(Player player, Level world, BlockPos pos, Blueprint blueprint, RotationMirror rotMir, boolean isCreative) {
         super(world, pos, blueprint, rotMir);
         this.player = player;
+        this.isCreative = isCreative;
     }
 
     @Override
@@ -38,7 +40,7 @@ public class MosStructureHandler extends AbstractStructureHandler {
 
     @Override
     public boolean isCreative() {
-        return player.isCreative();
+        return isCreative || player.isCreative();
     }
 
     @Override

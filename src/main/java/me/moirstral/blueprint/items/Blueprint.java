@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 蓝图物品, 创造模式直接拿取的是空蓝图, 必须设置NBT标签才能使用
@@ -100,16 +102,44 @@ public class Blueprint extends Item {
         ItemStack stack = getBlueprintItem(structurePack, blueprint);
         // 优先消耗主手
         ItemStack mainHand = player.getItemInHand(InteractionHand.MAIN_HAND);
-        if (ItemStack.isSameItemSameComponents(mainHand, stack)) {
+        if (isSameBlueprint(mainHand, stack)) {
             return mainHand;
         }
         // 其次是副手
         ItemStack offHand = player.getItemInHand(InteractionHand.OFF_HAND);
-        if (ItemStack.isSameItemSameComponents(offHand, stack)) {
+        if (isSameBlueprint(offHand, stack)) {
             return offHand;
         }
         // 再然后是背包
-        int slot = player.getInventory().findSlotMatchingItem(stack);
-        return slot < 0 ? null : player.getInventory().getItem(slot);
+        return findSameBlueprint(player.getInventory(), stack);
+    }
+
+    /**
+     * 判断两个蓝图是否相同，仅ID想同即可认定为想同
+     */
+    private static boolean isSameBlueprint(ItemStack stack, ItemStack other) {
+        if (stack.isEmpty() || other.isEmpty()) {
+            return false;
+        } else if (!stack.is(other.getItem())) {
+            return false;
+        } else {
+            try {
+                String stackId = Objects.requireNonNull(stack.get(ModDataComponents.BLUEPRINT)).getString("id");
+                String otherId = Objects.requireNonNull(other.get(ModDataComponents.BLUEPRINT)).getString("id");
+                return Objects.equals(stackId, otherId);
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
+    }
+
+    private static ItemStack findSameBlueprint(Inventory inventory, ItemStack stack) {
+        for(int i = 0; i < inventory.items.size(); ++i) {
+            ItemStack itemstack = inventory.items.get(i);
+            if (isSameBlueprint(itemstack, stack)) {
+                return itemstack;
+            }
+        }
+        return null;
     }
 }
