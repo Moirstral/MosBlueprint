@@ -1,0 +1,9 @@
+{
+  "itemGroup.mos_blueprint": "建筑蓝图",
+  "item.mos_blueprint.blueprint": "蓝图",
+  "item.mos_blueprint.blueprint.tooltip": "%s",
+  "mos_blueprint.handler.mos": "立即建筑",
+  "mos_blueprint.handler.mos.error.no_blueprint": "未持有该蓝图",
+  "mos_blueprint.blueprint.none.msg": "蓝图是空白的",
+  "mos_blueprint.gui.message.blueprint.error": "蓝图数据异常"
+}

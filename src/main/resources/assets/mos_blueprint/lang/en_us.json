@@ -1,0 +1,9 @@
+{
+  "itemGroup.mos_blueprint": "Mo's Blueprint",
+  "item.mos_blueprint.blueprint": "Blueprint",
+  "item.mos_blueprint.blueprint.tooltip": "%s",
+  "mos_blueprint.handler.mos": "Mo's Blueprint Handler",
+  "mos_blueprint.handler.mos.error.no_blueprint": "You don‘t hold the blueprint.",
+  "mos_blueprint.blueprint.none.msg": "The blueprint is empty.",
+  "mos_blueprint.gui.message.blueprint.error": "Blueprint data error."
+}
